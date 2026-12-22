@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Bot, Group, InstanceInfo } from "@/state/store";
 import { restoreComposerDraft } from "@/lib/drafts";
 import { setCallMode } from "@/lib/call-mode";
+import { applyComposerActions } from "@/lib/composer-actions";
 import { BOT_BUTTON, botButtonTone } from "@/lib/bot-button";
 
 const fixture = vi.hoisted(() => ({
@@ -94,6 +95,7 @@ beforeEach(() => {
   fixture.call = null;
   fixture.groupCall = null;
   fixture.model = null;
+  applyComposerActions("inline");
   setCallMode("turns");
   vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
   vi.spyOn(HTMLElement.prototype, "scrollIntoView").mockImplementation(() => {});
@@ -112,6 +114,19 @@ afterEach(() => {
 });
 
 describe("the Advanced composer in a bot chat", () => {
+  it("moves the right-side buttons onto their own row when the placement changes", () => {
+    render({ bot });
+    const row = container.querySelector("[data-composer-row]")!;
+    expect(row.hasAttribute("data-composer-actions-below")).toBe(false);
+
+    flushSync(() => applyComposerActions("below"));
+    expect(row.hasAttribute("data-composer-actions-below")).toBe(true);
+    expect(row.querySelector(":scope > [data-composer-tools] + [data-composer-actions]")).not.toBeNull();
+
+    flushSync(() => applyComposerActions("inline"));
+    expect(row.hasAttribute("data-composer-actions-below")).toBe(false);
+  });
+
   it("puts the field on its own line above one footer row, on the floating surface", () => {
     render({ bot });
     expect(classes('[data-tour="composer"]')).toEqual(expect.arrayContaining(["rounded-[18px]", "bg-composer", "ring-[0.5px]", "composer-shell", "shadow-(--shadow-composer)"]));

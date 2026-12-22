@@ -148,7 +148,8 @@ export function Composer({
   // Simple mode on a wider screen: one pill holding a round +, the field, the mic and one round button in the bot's colour.
   const simpleDock = !advanced && !singleRow;
   // Advanced mode on a wider screen: the field on its own line, with one quiet footer row of tools under it.
-  const stacked = advanced && !singleRow; const actionsBelow = useComposerActions() === "below" && (simpleDock || singleRow);
+  const stacked = advanced && !singleRow;
+  const actionsBelow = useComposerActions() === "below";
   const sendKey = useSendKey(); const followUpDefault = useFollowUpDefault();
   const sendLabel = sendKeyLabel(sendKey);
   const remoteClient = window.ogb?.remoteClient?.active === true;
